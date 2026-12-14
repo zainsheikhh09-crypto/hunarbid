@@ -89,7 +89,6 @@ input,select,textarea,button,.btn{padding:8px 14px;border-radius:6px}
 <div id="tools" class="row"></div>
 <div id="items"></div>
 <div class="row" style="justify-content:center"><button id="more">Load more artworks</button></div></main><footer><div class="wrap"><b>HunarBid</b><p>A student project supporting local artists. Payments are simulated and no real money moves.</p></div></footer><div id="toast" role="status"></div>
-<script src="/socket.io/socket.io.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const cats = ['Painting', 'Calligraphy', 'Textile art', 'Tile work', 'Pottery', 'Photography', 'Prints', 'Abstract', 'Nature'];
@@ -257,6 +256,6 @@ window.onhashchange = async e => {
   scrolls[new URL(e.oldURL).hash] = scrollY;
   await draw(); scrollTo(0, scrolls[location.hash] || 0);
 };
-io().on('changed', load);
 load();
+setInterval(() => { if (!document.hidden) load().catch(() => {}); }, 4000);   // polling replaces Socket.IO on Vercel
 </script></html>

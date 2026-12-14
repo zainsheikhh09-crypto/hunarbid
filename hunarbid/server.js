@@ -1,8 +1,12 @@
-const express = require('express'), http = require('http'), crypto = require('crypto');
+const express = require('express'), crypto = require('crypto');
 const { Pool } = require('pg');
-const { Server } = require('socket.io');
-const db = new Pool({ connectionString: process.env.DATABASE_URL || 'postgres://postgres:postgres@localhost:5432/hunarbid' });
-const app = express(), server = http.createServer(app), io = new Server(server);
+const db = new Pool({
+  connectionString: process.env.DATABASE_URL || 'postgres://postgres:postgres@localhost:5432/hunarbid',
+  max: 3,                       // serverless: keep few connections per instance
+  idleTimeoutMillis: 10000,
+  ssl: process.env.DATABASE_URL && !process.env.DATABASE_URL.includes('localhost') ? { rejectUnauthorized: false } : undefined,
+});
+const app = express();
 app.use(express.json({ limit: '2mb' }), express.static('public'));
 
 class Fail extends Error {}
@@ -49,6 +53,7 @@ app.post('/api/login', async (req, res) => {
 });
 
 app.get('/api/items', async (req, res) => {
+  await closeAllExpired();   // no background timer on Vercel, so close finished auctions on demand
   res.json((await db.query(`SELECT i.*, s.name AS seller, l.name AS leader FROM items i
     JOIN users s ON s.id=i.seller_id LEFT JOIN users l ON l.id=i.leader_id ORDER BY i.id DESC`)).rows);
 });
@@ -58,6 +63,11 @@ app.get('/api/items/:id/bids', async (req, res) => {
     WHERE b.item_id=$1 ORDER BY b.id DESC LIMIT 5`, [req.params.id])).rows);
 });
 
+// Vercel Cron backup (see vercel.json); the on-demand call above does the real-time work.
+app.get('/api/cron/close', async (req, res) => {
+  await closeAllExpired();
+  res.json({});
+});
 app.use('/api', async (req, res, next) => {
   const r = await db.query('SELECT user_id FROM sessions WHERE token=$1', [req.headers.authorization]);
   if (!r.rowCount) return res.status(401).json({ error: 'Please log in' });
@@ -120,12 +130,13 @@ app.post('/api/items', async (req, res) => {
   await db.query(`INSERT INTO items(seller_id,title,artist,category,description,image,price,ends_at)
     VALUES($1,$2,$3,$4,$5,$6,$7, now() + $8 * interval '1 minute')`,
     [req.userId, title, artist, category, description, image || null, price, minutes]);
-  io.emit('changed'); res.json({});
+  res.json({});
 });
 
 app.post('/api/items/:id/bid', async (req, res) => {
   const { amount } = req.body, me = req.userId;
   check(Number.isInteger(amount), 'Enter a whole number');
+  await closeAllExpired();
   await tx(async c => {
     // FOR UPDATE: other bids on this item wait here until we finish (Isolation)
     const item = (await c.query('SELECT *, ends_at > clock_timestamp() AS live FROM items WHERE id=$1 FOR UPDATE', [req.params.id])).rows[0];
@@ -145,7 +156,7 @@ app.post('/api/items/:id/bid', async (req, res) => {
     await c.query('UPDATE items SET price=$1, leader_id=$2, leader_bonus=$4 WHERE id=$3', [amount, me, item.id, bonusUsed]);
     await c.query('INSERT INTO bids(item_id,user_id,amount) VALUES($1,$2,$3)', [item.id, me, amount]);
   });
-  io.emit('changed'); res.json({});
+  res.json({});
 });
 
 async function closeExpired() {
@@ -163,13 +174,18 @@ async function closeExpired() {
     await c.query('UPDATE items SET status=$1 WHERE id=$2', [item.leader_id ? 'sold' : 'unsold', item.id]);
     return true;
   });
-  if (closed) io.emit('changed');
+  return closed;
 }
-setInterval(() => closeExpired().catch(console.error), 1000);
+async function closeAllExpired() {
+  for (let i = 0; i < 20 && await closeExpired(); i++);
+}
 
 app.use((err, req, res, next) => {
   if (!(err instanceof Fail)) console.error(err);
   res.status(400).json({ error: err instanceof Fail ? err.message : 'Something went wrong' });
 });
-const port = process.env.PORT || 3000;
-server.listen(port, () => console.log(`HunarBid listening on port ${port}`));
+module.exports = app;   // Vercel runs the exported app as a serverless function
+if (require.main === module) {   // local development: node server.js
+  const port = process.env.PORT || 3000;
+  app.listen(port, () => console.log(`HunarBid listening on port ${port}`));
+}
