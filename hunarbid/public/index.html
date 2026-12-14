@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="logo.svg">
+<title>HunarBid: art by local artists</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--indigo:#141d4f;--madder:#a3262a;--wall:#e7e8ee;--card:#fff;--ink:#171a2e;--soft:#5d6178}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--wall);color:var(--ink);font:16px/1.55 Outfit,system-ui,sans-serif}
+h1,h2,h3,.price{font-family:Fraunces,Georgia,serif;margin:0;line-height:1.1}
+a{color:inherit;text-decoration:none}
+.wrap{width:min(1120px,100% - 32px);margin:auto}
+header{background:var(--indigo);color:#fff;position:sticky;top:0;z-index:2;border-bottom:6px double var(--madder)}
+nav{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;padding:14px 0}
+nav .logo{font:700 1.6rem Fraunces,Georgia,serif;margin-right:auto}
+#wallet{width:100%;font-size:.9rem;opacity:.85}
+input,select,textarea,button{font:inherit;padding:11px 14px;border:1px solid #b9bccb;border-radius:3px;background:#fff;color:var(--ink);max-width:100%}
+button{background:var(--madder);border-color:var(--madder);color:#fff;font-weight:600;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border-color:#b9bccb}
+button.on{background:var(--indigo);border-color:var(--indigo);color:#fff}
+:focus-visible{outline:3px solid #e0a100;outline-offset:2px}
+.frame{display:block;background:#fff;padding:14px;border:10px solid var(--ink);box-shadow:0 18px 30px -14px #141d4f99}
+.frame img,.frame div{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#cfd2de}
+.hero{display:grid;grid-template-columns:1.4fr 1fr;gap:48px;align-items:center;padding:48px 0}
+.hero h2{font-size:clamp(2rem,5vw,3.4rem)}
+.price{font-size:2rem;color:var(--madder);font-weight:700}
+.soft{color:var(--soft)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.row input[type=number]{width:140px}
+.time{font-weight:600;font-variant-numeric:tabular-nums}.urgent{color:var(--madder)}
+.tag{display:inline-block;background:var(--indigo);color:#fff;padding:2px 10px;font-size:.85rem}
+#items{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:40px 32px;padding:20px 0 60px}
+#items h3{font-size:1.4rem;margin:18px 0 2px}
+.panel{background:var(--card);padding:28px;max-width:560px;margin:40px auto}
+.panel>*:not(h2,.row){display:block;width:100%;margin-top:10px}
+.detail{display:grid;grid-template-columns:1.3fr 1fr;gap:48px;padding:40px 0}
+.detail h2{font-size:2.6rem}li{display:flex;justify-content:space-between;border-bottom:1px solid #c7cad8;padding:8px 0}ul{padding:0}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--indigo);color:#fff;padding:12px 20px;z-index:3;width:max-content;max-width:90%}#toast:empty{display:none}
+@media(max-width:760px){.hero,.detail{grid-template-columns:1fr;gap:24px;padding:24px 0}header{position:static}}
+.btn{display:inline-block;background:var(--madder);color:#fff;padding:12px 22px;font-weight:600;border-radius:3px}
+.banner{background:var(--indigo);color:#fff;padding:56px 40px;margin-top:24px}.banner h1{font-size:clamp(2rem,5vw,3.6rem);max-width:16ch}.banner p{max-width:52ch}
+#items article{background:var(--card);padding:14px 14px 18px;box-shadow:0 2px 10px #141d4f14;transition:transform .2s}#items article:hover{transform:translateY(-4px)}
+#items .frame{border-width:5px;padding:8px;box-shadow:none}.head{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.crumb{padding-top:24px}footer{background:var(--indigo);color:#fff;padding:32px 0;margin-top:40px}.panel{box-shadow:0 20px 50px -20px #141d4f66;border-top:6px solid var(--madder)}
+.link{color:var(--madder);font-weight:600}
+.logo{display:flex;align-items:center;gap:10px}.logo b{color:#f2c14e}
+nav a:not(.logo,.btn){padding:4px 0;border-bottom:2px solid transparent}nav a:not(.logo,.btn):hover,nav a[aria-current]{border-color:#f2c14e}
+.banner{display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:center;border-radius:12px;background:radial-gradient(circle at 85% 20%,#3a3f8f,var(--indigo) 60%)}
+.collage{display:grid;grid-template-columns:1fr 1fr;gap:16px}.collage .frame{border-width:5px;padding:6px;transform:rotate(-3deg);transition:transform .3s}.collage .frame:nth-child(even){transform:rotate(3deg) translateY(20px)}.collage .frame:hover{transform:none}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin:28px 0}.steps div{background:var(--card);padding:20px;border-radius:8px;border-left:4px solid var(--madder)}
+#items article{border-radius:8px}#tools button{border-radius:30px}input,button,select{transition:.2s}button:hover,.btn:hover{filter:brightness(1.12)}
+@media(max-width:760px){.banner{grid-template-columns:1fr;padding:32px 20px}}
+html{font-size:14px}body{font-size:14px;background:#f5f5f7}
+.wrap{width:min(1200px,100% - 48px)}header{border-bottom:3px solid var(--madder)}nav{padding:8px 0;gap:8px 22px}nav .logo{font-size:1.35rem}.logo img{width:32px;height:32px}#wallet{width:auto;order:9}
+input,select,textarea,button,.btn{padding:8px 14px;border-radius:6px}
+.banner{padding:28px 36px;margin-top:16px}.banner h1{font-size:2.3rem}.collage{grid-template-columns:repeat(4,1fr);gap:12px}.collage .frame:nth-child(even){transform:rotate(3deg)}
+.steps{margin:14px 0;gap:12px}.steps div{padding:12px 16px}.steps p{margin:4px 0 0}
+#tools{position:sticky;top:52px;z-index:1;background:#f5f5f7;padding:10px 0;margin:0}
+#items{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px;padding:8px 0 40px}
+#items article{padding:0;overflow:hidden;border:1px solid #e2e3ea}#items article>div{padding:0 14px 14px}#items .frame{border:0;padding:0;overflow:hidden}
+#items .frame img{transition:transform .35s}#items article:hover img{transform:scale(1.06)}#items h3{font-size:1.15rem;margin-top:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.price{font-size:1.35rem}.row{margin:8px 0}.row input[type=number]{flex:1;width:90px}
+.detail .frame img{object-fit:contain;aspect-ratio:4/3}.detail h2{font-size:1.9rem}.panel{max-width:420px;margin:28px auto;padding:24px}
+@media(max-width:760px){.collage{grid-template-columns:1fr 1fr}#tools{position:static}.wrap{width:calc(100% - 28px)}}
+</style>
+<header><nav class="wrap"><a class="logo" href="#home"><img src="logo.svg" alt="" width="40" height="40"><span>Hunar<b>Bid</b></span></a><a href="#home">Gallery</a><a href="#sell">Sell art</a><a href="#mine">My bids</a><a href="#wallet-page">My wallet</a><a href="#login" id="account">Log in</a><a href="#signup" id="join" class="btn">Sign up</a><span id="wallet"></span></nav></header>
+<main class="wrap">
+<form id="login" class="panel" onsubmit="auth(event,'login')"><h2>Welcome back</h2><p>Log in to bid and sell.</p>
+<input name="name" placeholder="Username" autocomplete="username" required><input name="password" type="password" placeholder="Password" autocomplete="current-password" required>
+<button>Log in</button><p>New to HunarBid? <a class="link" href="#signup">Create an account</a></p></form>
+<form id="signup" class="panel" onsubmit="auth(event,'register')"><h2>Create your account</h2><p>You get 1,000 Hunar Coin (HC) as a welcome bonus. 1 HC = Rs 1.</p>
+<input name="name" placeholder="Username" autocomplete="username" minlength="3" required><input name="password" type="password" placeholder="Password (6+ characters)" autocomplete="new-password" minlength="6" required><input name="confirm" type="password" placeholder="Confirm password" autocomplete="new-password" required>
+<button>Sign up</button><p>Already registered? <a class="link" href="#login">Log in</a></p></form>
+<section id="account-page" class="panel"><h2>My account</h2><p id="profile"></p><button onclick="logout()">Log out</button></section>
+<section id="wallet-page" class="panel"><h2>My wallet</h2><p id="balances"></p>
+<form onsubmit="startPayment(event)" class="row"><input id="add" type="number" min="100" placeholder="Amount (HC)" required><select aria-label="Top-up method"><option>Mobile wallet</option><option>Virtual bank</option></select><button>Top up Hunar Coin</button></form>
+<div id="gateway" hidden><p><b>Test mode.</b> No real money moves. Never enter real card details.</p>
+<input value="Test card 4242 4242 4242 4242" readonly aria-label="Dummy card">
+<div class="row"><button onclick="finishPayment(true)">Simulate success</button><button class="ghost" onclick="finishPayment(false)">Simulate failure</button></div></div>
+<form onsubmit="withdraw(event)" class="row"><input id="take" type="number" min="100" placeholder="Amount (HC)" required><button class="ghost">Withdraw (test)</button></form>
+<h3>History</h3><ul id="history"></ul></section>
+<section id="sell" class="panel"><h2>Sell an artwork</h2>
+<input id="title" placeholder="Artwork title"><input id="artist" placeholder="Artist name">
+<select id="category"></select><textarea id="description" rows="3" placeholder="Story behind the piece"></textarea>
+<label>Photo (under 1 MB)<input id="image" type="file" accept="image/png,image/jpeg,image/webp"></label>
+<input id="price" type="number" min="1" placeholder="Starting price (HC)"><input id="mins" type="number" min="1" placeholder="Minutes open">
+<button onclick="sell()">List artwork</button></section>
+<div id="view"></div>
+<div id="tools" class="row"></div>
+<div id="items"></div>
+<div class="row" style="justify-content:center"><button id="more">Load more artworks</button></div></main><footer><div class="wrap"><b>HunarBid</b><p>A student project supporting local artists. Payments are simulated and no real money moves.</p></div></footer><div id="toast" role="status"></div>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const cats = ['Painting', 'Calligraphy', 'Textile art', 'Tile work', 'Pottery', 'Photography', 'Prints', 'Abstract', 'Nature'];
+let items = [], mine = [], me = null, cat = 'All', timer;
+const typed = {};
+async function api(path, body) {
+  const r = await fetch('/api/' + path, { method: body ? 'POST' : 'GET', body: body && JSON.stringify(body),
+    headers: { 'Content-Type': 'application/json', Authorization: sessionStorage.token || '' } });
+  const data = await r.json().catch(() => ({ error: 'Request failed. Is the image too large?' }));
+  if (!r.ok) throw Error(data.error);
+  return data;
+}
+function toast(t) { clearTimeout(timer); $('toast').textContent = t; timer = setTimeout(() => $('toast').textContent = '', 3500); }
+const run = (f, done) => f().then(() => { toast(done); return load(); }).catch(e => toast(e.message));
+let back = 'home', limit = 12, sort = 'ending';
+const go = page => { history.replaceState(null, '', '#' + page); draw(); scrollTo(0, 0); };
+async function auth(e, kind) {
+  e.preventDefault();
+  const form = e.target, f = Object.fromEntries(new FormData(form));
+  if (kind === 'register' && f.password !== f.confirm) return toast('Passwords do not match');
+  try {
+    if (kind === 'register') {
+      await api('register', f);
+      form.reset(); back = 'home'; go('login'); toast('Account created. Please log in.');
+      return;
+    }
+    sessionStorage.token = (await api('login', f)).token;
+    form.reset(); await load(); go(back); toast('Welcome, ' + me.name);
+  } catch (err) { toast(err.message); }
+}
+async function logout() {
+  await api('logout', {}).catch(() => {});
+  sessionStorage.clear(); document.querySelectorAll('form').forEach(f => f.reset());
+  location.replace(location.pathname);
+}
+let payment = null;
+async function startPayment(e) {
+  e.preventDefault();
+  try { payment = (await api('payments', { amount: +$('add').value })).id; $('gateway').hidden = false; } catch (err) { toast(err.message); }
+}
+async function finishPayment(success) {
+  if (!payment) return;
+  const id = payment; payment = null; $('gateway').hidden = true;
+  try {
+    const { status } = await api(`payments/${id}/confirm`, { success });
+    toast(status === 'success' ? 'Funds added' : 'Payment failed. Your wallet is unchanged.');
+    $('add').value = ''; await load();
+  } catch (err) { toast(err.message); }
+}
+async function withdraw(e) {
+  e.preventDefault();
+  await run(async () => { await api('withdraw', { amount: +$('take').value }); $('take').value = ''; }, 'Withdrawal recorded');
+}
+const readImage = f => !f ? null : new Promise((ok, no) => {
+  if (f.size > 1e6) return no(Error('Choose an image under 1 MB'));
+  const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(f);
+});
+const sell = () => run(async () => { await api('items', { title: $('title').value, artist: $('artist').value, category: $('category').value,
+  description: $('description').value, image: await readImage($('image').files[0]), price: +$('price').value, minutes: +$('mins').value }); location.hash = 'home'; }, 'Artwork listed');
+function el(tag, cls, ...kids) { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids); return e; }
+function frame(i) {
+  const a = el('a', 'frame'), pic = el(i.image ? 'img' : 'div');
+  if (i.image) { pic.src = i.image; pic.alt = i.title; }
+  a.href = '#art-' + i.id; a.append(pic); return a;
+}
+function info(i, heading) {
+  const h = el(heading, '', i.title), time = el('div', 'time'), box = el('div', '', h,
+    el('div', 'soft', `${i.category} by ${i.artist}`));
+  time.dataset.end = i.ends_at; time.dataset.status = i.status;
+  if (heading === 'h2') box.append(el('p', '', i.description));
+  box.append(el('div', 'row', el('span', 'price', 'HC ' + i.price.toLocaleString()), time));
+  if (me && i.leader === me.name) box.append(el('span', 'tag', i.status === 'open' ? 'You are leading' : 'You won'));
+  else if (mine.includes(i.id)) box.append(el('span', 'tag', 'You were outbid'));
+  else box.append(el('span', 'soft', i.leader ? 'Leading: ' + i.leader : 'No bids yet'));
+  if (i.status === 'open') {
+    const input = el('input'), bid = el('button', '', 'Place bid');
+    input.type = 'number'; input.value = typed[i.id] > i.price ? typed[i.id] : i.price + 500;
+    input.setAttribute('aria-label', 'Your bid for ' + i.title);
+    input.oninput = () => typed[i.id] = +input.value;
+    bid.onclick = () => {
+      if (!me) { back = location.hash.slice(1) || 'home'; location.hash = 'login'; return toast('Log in to place a bid'); }
+      run(() => api(`items/${i.id}/bid`, { amount: +input.value }), 'You are the highest bidder');
+    };
+    box.append(el('div', 'row', input, bid));
+  }
+  return box;
+}
+async function draw() {
+  let v = location.hash.slice(1) || 'home';
+  if (!me && ['sell', 'mine', 'account-page', 'wallet-page'].includes(v)) { back = v; history.replaceState(null, '', '#login'); v = 'login'; }
+  if (me && (v === 'login' || v === 'signup')) { history.replaceState(null, '', '#account-page'); v = 'account-page'; }
+  document.querySelectorAll('nav a:not(.logo,.btn)').forEach(a => a.toggleAttribute('aria-current', a.hash === '#' + v));
+  const one = items.find(i => 'art-' + i.id === v);
+  for (const id of ['login', 'signup', 'sell', 'account-page', 'wallet-page']) $(id).hidden = v !== id;
+  $('tools').hidden = v !== 'home'; $('more').hidden = true;
+  $('view').replaceChildren(); $('items').replaceChildren();
+  if (v === 'wallet-page') {
+    $('balances').textContent = `Available HC ${me.balance.toLocaleString()} (bonus ${me.bonus.toLocaleString()}, withdrawable ${(me.balance - me.bonus).toLocaleString()}) | Held in bids HC ${me.held.toLocaleString()}`;
+    const rows = await api('history');
+    $('history').replaceChildren(...rows.map(t => el('li', '', el('span', '', `${t.type}${t.title ? ': ' + t.title : ''}`), el('b', '', 'HC ' + t.amount.toLocaleString()))));
+  }
+  if (['login', 'signup', 'sell', 'account-page', 'wallet-page'].includes(v)) return;
+  if (one) {
+    const list = el('ul'), side = info(one, 'h2');
+    side.append(el('h3', '', 'Recent bids'), list);
+    const prev = el('button', 'ghost', '\u2190 Back');
+    prev.onclick = () => history.length > 1 ? history.back() : go('home');
+    $('view').append(el('div', 'crumb', prev), el('div', 'detail', el('div', '', frame(one)), side)); tick();
+    const bids = await api(`items/${one.id}/bids`);
+    list.replaceChildren(...bids.map(b => el('li', '', el('span', '', b.name), el('b', '', 'HC ' + b.amount.toLocaleString()))));
+    return;
+  }
+  const q = $('search').value.toLowerCase();
+  const shown = items.filter(i => i.image && (v === 'mine' ? mine.includes(i.id) : (cat === 'All' || i.category === cat) && (i.title + i.artist).toLowerCase().includes(q)));
+  const order = { ending: (a, b) => new Date(a.ends_at) - new Date(b.ends_at), low: (a, b) => a.price - b.price, high: (a, b) => b.price - a.price };
+  shown.sort((a, b) => (b.status === 'open') - (a.status === 'open') || order[sort](a, b));
+  if (v === 'home') {
+    const start = el('a', 'btn', 'Start selling'); start.href = '#sell';
+    const art = items.filter(i => i.status === 'open' && i.image);
+    const picks = cats.map(c => art.find(i => i.category === c)).filter(Boolean).slice(0, 4);
+    $('view').append(el('div', 'banner',
+      el('div', '', el('h1', '', 'Bid on original art by local artists'), el('p', '', 'Paintings, calligraphy, textiles, pottery, photography and prints. Every bid is protected by a database transaction.'), start),
+      el('div', 'collage', ...picks.map(frame))),
+      el('div', 'steps', ...[['1. Create an account', 'Get 1,000 bonus Hunar Coin, and top up any time.'], ['2. Place your bid', 'The amount is held safely while you lead.'], ['3. Win or get refunded', 'If you are outbid, your money returns at once.']]
+        .map(([h, p]) => el('div', '', el('h3', '', h), el('p', 'soft', p)))));
+    const pick = el('select', '', ...[['ending', 'Ending soonest'], ['low', 'Price: low to high'], ['high', 'Price: high to low']].map(([k, t]) => new Option(t, k)));
+    pick.value = sort; pick.setAttribute('aria-label', 'Sort artworks'); pick.onchange = () => { sort = pick.value; draw(); };
+    $('items').append(el('div', 'head', el('h2', '', `${shown.length} artworks`), pick));
+  }
+  if (v === 'mine') $('view').append(el('h2', 'crumb', 'My bids'));
+  $('items').append(...shown.slice(0, limit).map(i => el('article', '', frame(i), info(i, 'h3'))));
+  $('more').hidden = shown.length <= limit;
+  if (!shown.length) $('items').append(el('p', '', v === 'mine' ? 'You have not bid yet. Pick a piece from the gallery.' : 'No artwork matches. Try another category.'));
+  tick();
+}
+function tick() {
+  document.querySelectorAll('.time').forEach(t => {
+    const s = Math.max(0, Math.floor((new Date(t.dataset.end) - Date.now()) / 1000));
+    t.textContent = t.dataset.status !== 'open' ? (t.dataset.status === 'sold' ? 'Sold' : 'Unsold') : s >= 86400 ? `${Math.floor(s / 86400)}d ${Math.floor(s % 86400 / 3600)}h left` : s >= 3600 ? `${Math.floor(s / 3600)}h ${Math.floor(s % 3600 / 60)}m left` : `${Math.floor(s / 60)}m ${s % 60}s left`;
+    t.classList.toggle('urgent', t.dataset.status === 'open' && s < 120);
+  });
+}
+const search = el('input'); search.id = 'search'; search.placeholder = 'Search title or artist'; search.oninput = draw;
+$('tools').append(search, ...['All', 'Painting', 'Calligraphy', 'Textile art', 'Pottery', 'Photography', 'Prints'].map(c => {
+  const b = el('button', c === 'All' ? 'on' : 'ghost', c);
+  b.onclick = () => { cat = c; limit = 12; $('tools').querySelectorAll('button').forEach(x => x.className = x === b ? 'on' : 'ghost'); draw(); };
+  return b;
+}));
+$('category').append(...cats.map(c => el('option', '', c)));
+async function load() {
+  if (sessionStorage.token) {
+    try { me = await api('me'); mine = await api('mybids'); } catch { sessionStorage.clear(); location.reload(); return; }
+    $('account').textContent = me.name; $('account').href = '#account-page'; $('join').hidden = true;
+    $('profile').textContent = `Signed in as ${me.name}. Wallet HC ${me.balance.toLocaleString()}.`;
+    $('wallet').textContent = `Wallet HC ${me.balance.toLocaleString()}, held in bids HC ${me.held.toLocaleString()}`;
+  }
+  items = (await api('items')).filter(i => !i.description.includes('a one-of-a-kind sample piece.'));
+  await draw();
+}
+setInterval(tick, 1000);
+$('more').onclick = () => { limit += 12; draw(); };
+const scrolls = {};
+history.scrollRestoration = 'manual';
+window.onhashchange = async e => {
+  scrolls[new URL(e.oldURL).hash] = scrollY;
+  await draw(); scrollTo(0, scrolls[location.hash] || 0);
+};
+io().on('changed', load);
+load();
+</script></html>
