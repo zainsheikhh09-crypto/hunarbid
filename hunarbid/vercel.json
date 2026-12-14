@@ -1,3 +1,4 @@
 {
+  "functions": { "server.js": { "includeFiles": "public/**" } },
   "crons": [{ "path": "/api/cron/close", "schedule": "0 0 * * *" }]
 }

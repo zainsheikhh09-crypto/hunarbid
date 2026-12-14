@@ -1,4 +1,4 @@
-const express = require('express'), crypto = require('crypto');
+const express = require('express'), crypto = require('crypto'), path = require('path');
 const { Pool } = require('pg');
 const db = new Pool({
   connectionString: process.env.DATABASE_URL || 'postgres://postgres:postgres@localhost:5432/hunarbid',
@@ -7,7 +7,9 @@ const db = new Pool({
   ssl: process.env.DATABASE_URL && !process.env.DATABASE_URL.includes('localhost') ? { rejectUnauthorized: false } : undefined,
 });
 const app = express();
-app.use(express.json({ limit: '2mb' }), express.static('public'));
+const pub = path.join(__dirname, 'public');
+app.use(express.json({ limit: '2mb' }), express.static(pub));
+app.get('/', (req, res) => res.sendFile(path.join(pub, 'index.html')));
 
 class Fail extends Error {}
 const check = (ok, msg) => { if (!ok) throw new Fail(msg); };
