@@ -104,6 +104,7 @@ async function api(path, body) {
 function toast(t) { clearTimeout(timer); $('toast').textContent = t; timer = setTimeout(() => $('toast').textContent = '', 3500); }
 const run = (f, done) => f().then(() => { toast(done); return load(); }).catch(e => toast(e.message));
 let back = 'home', limit = 12, sort = 'ending';
+let bidEditing = false, drawAfterBidEdit = false;
 const go = page => { history.replaceState(null, '', '#' + page); draw(); scrollTo(0, 0); };
 async function auth(e, kind) {
   e.preventDefault();
@@ -164,15 +165,24 @@ function info(i, heading) {
   else if (mine.includes(i.id)) box.append(el('span', 'tag', 'You were outbid'));
   else box.append(el('span', 'soft', i.leader ? 'Leading: ' + i.leader : 'No bids yet'));
   if (i.status === 'open') {
-    const input = el('input'), bid = el('button', '', 'Place bid');
+    const row = el('div', 'row bid-row'), input = el('input', 'bid-input'), bid = el('button', '', 'Place bid');
     input.type = 'number'; input.value = typed[i.id] > i.price ? typed[i.id] : i.price + 500;
     input.setAttribute('aria-label', 'Your bid for ' + i.title);
+    input.onfocus = () => { bidEditing = true; };
+    input.onblur = () => setTimeout(() => {
+      if (row.contains(document.activeElement)) return;
+      bidEditing = false;
+      if (drawAfterBidEdit) { drawAfterBidEdit = false; draw(); }
+    }, 0);
     input.oninput = () => typed[i.id] = +input.value;
     bid.onclick = () => {
+      const amount = +input.value;
+      bidEditing = false;
+      if (drawAfterBidEdit) { drawAfterBidEdit = false; setTimeout(() => draw(), 150); }
       if (!me) { back = location.hash.slice(1) || 'home'; location.hash = 'login'; return toast('Log in to place a bid'); }
-      run(() => api(`items/${i.id}/bid`, { amount: +input.value }), 'You are the highest bidder');
+      run(() => api(`items/${i.id}/bid`, { amount }), 'You are the highest bidder');
     };
-    box.append(el('div', 'row', input, bid));
+    row.append(input, bid); box.append(row);
   }
   return box;
 }
@@ -246,7 +256,8 @@ async function load() {
     $('wallet').textContent = `Wallet HC ${me.balance.toLocaleString()}, held in bids HC ${me.held.toLocaleString()}`;
   }
   items = (await api('items')).filter(i => !i.description.includes('a one-of-a-kind sample piece.'));
-  await draw();
+  if (bidEditing) drawAfterBidEdit = true;
+  else await draw();
 }
 setInterval(tick, 1000);
 $('more').onclick = () => { limit += 12; draw(); };
