@@ -1,4 +1,4 @@
-// Adds public-domain artworks from three museum APIs (Cleveland, Art Institute of Chicago, The Met).
+$env:SITE="https://hunarbid-oa95n172l-zainnn1.vercel.app"// Adds public-domain artworks from three museum APIs (Cleveland, Art Institute of Chicago, The Met).
 // Start the server first, then:
 //   node fetch-more.js                      -> 10 images for every category
 //   node fetch-more.js 15                   -> 15 images per category
@@ -9,7 +9,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const enc = encodeURIComponent;
 const HEADERS = { 'User-Agent': 'HunarBid-demo (student project)', 'AIC-User-Agent': 'HunarBid-demo (student project)' };
 const json = async url => { const r = await fetch(url, { headers: HEADERS }); if (!r.ok) throw Error('HTTP ' + r.status); return r.json(); };
-const api = async (path, body, token = '') => (await fetch('http://localhost:3000/api/' + path, { method: body ? 'POST' : 'GET',
+const api = async (path, body, token = '') => (await fetch((process.env.SITE || 'http://localhost:3000') + '/api/' + path, { method: body ? 'POST' : 'GET',
   headers: { 'Content-Type': 'application/json', Authorization: token }, body: body && JSON.stringify(body) })).json();
 
 const [, , first, ...only] = process.argv;
